@@ -19,7 +19,7 @@ namespace QuanLySanCauLong.XML
 
         internal static string LegacyAccountNotice { get; private set; }
 
-        internal static void Ensure()
+        internal static void Ensure(Func<string[]> requestPasswords = null)
         {
             LegacyAccountNotice=null;
             if (!SqlConnectionSettings.Demonstration)
@@ -38,25 +38,37 @@ namespace QuanLySanCauLong.XML
                 return;
             }
 
+            var passwords = requestPasswords?.Invoke();
+            if (passwords == null)
+                throw new OperationCanceledException("Chưa thiết lập mật khẩu trình diễn.");
+            string[] hashes;
+            try
+            {
+                if (passwords.Length != 2 || passwords.Any(p => string.IsNullOrWhiteSpace(p) || p.Length < 12 || p.Length > 128)
+                    || string.Equals(passwords[0], passwords[1], StringComparison.Ordinal))
+                    throw new InvalidOperationException("Dùng hai mật khẩu riêng biệt, từ 12 đến 128 ký tự.");
+
+                hashes = new[] {
+                    PasswordHelper.Hash(passwords[0]),
+                    PasswordHelper.Hash(passwords[1]),
+                    PasswordHelper.Hash(NewPrivatePassword()),
+                    PasswordHelper.Hash(NewPrivatePassword()),
+                    PasswordHelper.Hash(NewPrivatePassword())
+                };
+            }
+            finally { Array.Clear(passwords, 0, passwords.Length); }
+
             var now = DatabaseHelper.Read(cn => (DateTime)Scalar(cn, null, "SELECT SYSDATETIME()"));
             var batch = Prepare(now);
-            var hashes = new[]
-            {
-                PasswordHelper.Hash("DemoAdmin!Only2026"),
-                PasswordHelper.Hash("DemoStaff!Only2026"),
-                PasswordHelper.Hash("DemoStaff!Only2026"),
-                PasswordHelper.Hash("DemoStaff!Only2026"),
-                PasswordHelper.Hash("DemoStaff!Only2026"),
-            };
             BootstrapPackage.ImportDemo(batch, (cn, tx) =>
             {
-                string[] users = { "demo_admin_01", "demo_staff_01", "demo_thungan", "demo_trucsang", "demo_trucchieu" };
+                string[] users = { "duongphuocquang", "truongngocquy", "demo_thungan", "demo_trucsang", "demo_trucchieu" };
                 for (int index = 0; index < users.Length; index++)
                 {
                     Execute(cn, tx, @"INSERT dbo.TaiKhoan(TenDangNhap,MatKhauHash,MaNV,QuyenHan,TrangThai)
-                        VALUES(@user,@hash,@employee,@role,1);", P("user",users[index]), P("hash",hashes[index]),
+                        VALUES(@user,@hash,@employee,@role,@enabled);", P("user",users[index]), P("hash",hashes[index]),
                         P("employee","NV" + (index+1).ToString("D4",CultureInfo.InvariantCulture)),
-                        P("role",index==0 ? "Admin" : "Staff"));
+                        P("role",index==0 ? "Admin" : "Staff"), P("enabled", index<2));
                 }
                 Execute(cn, tx, @"INSERT dbo.NhatKyHeThong(HanhDong,DoiTuong,TaiKhoan,TaoLuc)
                     SELECT N'Đặt sân · mô phỏng',MaDatSan,NULL,DATEADD(day,-2,ThoiGianBatDau)
@@ -76,6 +88,14 @@ namespace QuanLySanCauLong.XML
             });
         }
 
+        private static string NewPrivatePassword()
+        {
+            var bytes = new byte[32];
+            using (var random = System.Security.Cryptography.RandomNumberGenerator.Create())
+                random.GetBytes(bytes);
+            return Convert.ToBase64String(bytes);
+        }
+
         // Chỉ đổi hai tài khoản gốc nếu còn đúng danh tính ban đầu; không đổi mật khẩu hoặc dữ liệu nghiệp vụ.
         internal static void UpgradeLegacyAccounts()
         {
@@ -86,11 +106,14 @@ namespace QuanLySanCauLong.XML
             {
                 if (!HasDemoSource(cn,tx)) return 0;
                 if (Scalar(cn,tx,"SELECT 1 FROM dbo.NguonDuLieu WHERE ThamChieu=@source",P("source",Source))==null) return 0;
-                RenameLegacy(cn,tx,"demo_admin","demo_admin_01","NV0001","Admin","Nguyễn Khánh Nguyên","Quản trị trình diễn");
-                RenameLegacy(cn,tx,"demo_staff","demo_staff_01","NV0002","Staff","Trần Ngọc Minh Châu","Nhân viên trình diễn");
-                return Convert.ToInt32(Scalar(cn,tx,"SELECT COUNT(*) FROM dbo.TaiKhoan WHERE TenDangNhap IN ('demo_admin','demo_staff')"));
+                RenameLegacy(cn, tx, "demo_admin", "duongphuocquang", "NV0001", "Admin", "Nguyễn Khánh Nguyên", "Quản trị trình diễn");
+                RenameLegacy(cn, tx, "demo_staff", "truongngocquy", "NV0002", "Staff", "Trần Ngọc Minh Châu", "Nhân viên trình diễn");
+                RenameLegacy(cn, tx, "demo_admin_01", "duongphuocquang", "NV0001", "Admin", "Quản trị trình diễn", "Quản trị trình diễn");
+                RenameLegacy(cn, tx, "demo_staff_01", "truongngocquy", "NV0002", "Staff", "Nhân viên trình diễn", "Nhân viên trình diễn");
+                return Convert.ToInt32(Scalar(cn, tx, @"SELECT COUNT(*) FROM dbo.TaiKhoan
+                    WHERE TenDangNhap IN ('demo_admin','demo_staff','demo_admin_01','demo_staff_01')"));
             });
-            LegacyAccountNotice=pending>0 ? "Một số tài khoản cũ được giữ nguyên vì hồ sơ đã đổi, bị khóa hoặc trùng tên. Dùng tài khoản hiện có để đăng nhập." : null;
+            LegacyAccountNotice=pending>0 ? "Một số tài khoản cũ được giữ nguyên vì hồ sơ, trạng thái hoặc hash không phù hợp, hoặc tên bị trùng. Dùng tài khoản hiện có để đăng nhập." : null;
         }
 
         private static void RenameLegacy(SqlConnection cn, SqlTransaction tx, string oldUser, string newUser,
@@ -98,14 +121,21 @@ namespace QuanLySanCauLong.XML
         {
             if (Scalar(cn,tx,"SELECT 1 FROM dbo.TaiKhoan WHERE TenDangNhap=@user",P("user",newUser)) != null) return;
             string expectedTitle=role=="Admin" ? "Quản lý cơ sở" : "Trưởng ca";
-            int changed=Execute(cn,tx,@"UPDATE t SET TenDangNhap=@newUser FROM dbo.TaiKhoan t
+            var current = Scalar(cn, tx, @"SELECT t.MatKhauHash FROM dbo.TaiKhoan t
                 JOIN dbo.NhanVien n ON n.MaNV=t.MaNV WHERE t.TenDangNhap=@oldUser AND t.MaNV=@employee
                 AND t.QuyenHan=@role AND n.HoTen=@oldName AND n.SoDienThoai='0000000000'
                 AND t.TrangThai=1 AND n.ChucVu=@title;",
-                P("newUser",newUser),P("oldUser",oldUser),P("employee",employee),P("role",role),P("oldName",oldName),P("title",expectedTitle));
+                P("oldUser", oldUser), P("employee", employee), P("role", role), P("oldName", oldName), P("title", expectedTitle)) as string;
+            if (!PasswordHelper.HasSupportedHash(current)) return;
+
+            int changed = Execute(cn, tx, @"UPDATE dbo.TaiKhoan SET TenDangNhap=@newUser
+                WHERE TenDangNhap=@oldUser AND MatKhauHash=@hash;",
+                P("newUser", newUser), P("oldUser", oldUser), P("hash", current));
             if (changed==1)
             {
-                Execute(cn,tx,"UPDATE dbo.NhanVien SET HoTen=@name WHERE MaNV=@employee",P("name",newName),P("employee",employee));
+                if (!string.Equals(oldName, newName, StringComparison.Ordinal))
+                    Execute(cn, tx, "UPDATE dbo.NhanVien SET HoTen=@name WHERE MaNV=@employee",
+                        P("name", newName), P("employee", employee));
                 VanHanhBUS.Audit(cn,tx,"Đổi tài khoản trình diễn",oldUser+" → "+newUser,null);
             }
         }

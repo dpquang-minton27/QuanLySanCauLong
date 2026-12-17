@@ -26,20 +26,32 @@ namespace QuanLySanCauLong.Helpers
 
         internal static bool Verify(string password, string stored)
         {
-            if (string.IsNullOrEmpty(password) || password.Length > 128 || string.IsNullOrEmpty(stored)) return false;
+            if (string.IsNullOrEmpty(password) || password.Length > 128 ||
+                !TryDecode(stored, out int rounds, out byte[] salt, out byte[] expected))
+                return false;
+
+            var actual = Derive(password, salt, rounds);
+            int difference = 0;
+            for (var i = 0; i < expected.Length; i++) difference |= actual[i] ^ expected[i];
+            return difference == 0;
+        }
+
+        internal static bool HasSupportedHash(string stored) => TryDecode(stored, out _, out _, out _);
+
+        private static bool TryDecode(string stored, out int rounds, out byte[] salt, out byte[] expected)
+        {
+            rounds = 0;
+            salt = expected = null;
+            if (string.IsNullOrEmpty(stored)) return false;
+
             try
             {
                 var parts = stored.Split(':');
-                int rounds;
                 if (parts.Length != 3 || !int.TryParse(parts[0], out rounds) || rounds < 100000 || rounds > 2000000)
                     return false;
-                var salt = Convert.FromBase64String(parts[1]);
-                var expected = Convert.FromBase64String(parts[2]);
-                if (salt.Length != 16 || expected.Length != 32) return false;
-                var actual = Derive(password, salt, rounds);
-                int difference = 0;
-                for (var i = 0; i < expected.Length; i++) difference |= actual[i] ^ expected[i];
-                return difference == 0;
+                salt = Convert.FromBase64String(parts[1]);
+                expected = Convert.FromBase64String(parts[2]);
+                return salt.Length == 16 && expected.Length == 32;
             }
             catch (FormatException) { return false; }
         }

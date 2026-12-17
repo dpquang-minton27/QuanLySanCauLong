@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -73,15 +73,34 @@ namespace QuanLySanCauLong.Tests
                     "W04.05 isolated physical LocalDB files");
             }
             SqlConnectionSettings.Use(server,catalog,remember:false);
-            DemoBootstrap.Ensure();
+            string adminPassword = Guid.NewGuid().ToString("N");
+            string staffPassword = Guid.NewGuid().ToString("N");
+            try
+            {
+                DemoBootstrap.Ensure();
+                throw new InvalidOperationException("Bootstrap unexpectedly accepted missing passwords.");
+            }
+            catch (OperationCanceledException)
+            {
+                Assert(DemoRows() == 0, "SEC.01 missing setup does not seed bookings");
+            }
+            DemoBootstrap.Ensure(() => new[] { adminPassword, staffPassword });
             long count=DemoRows();
+            var credentials = Read(cn => Table(cn, null, "SELECT MatKhauHash FROM dbo.TaiKhoan")).Rows.Cast<DataRow>()
+                .Select(row => ((string)row["MatKhauHash"]).Split(':')).ToArray();
+            Assert(credentials.Length == 5 && credentials.All(parts => parts[0] == "600000") &&
+                credentials.Select(parts => parts[1]).Distinct().Count() == credentials.Length,
+                "SEC.02 600000 rounds and unique salts for five accounts");
+            Assert(Convert.ToInt32(Read(cn => Scalar(cn, null,
+                "SELECT COUNT(*) FROM dbo.TaiKhoan WHERE TrangThai=0")))==3,
+                "SEC.03 auxiliary accounts start disabled");
             Assert(count>=1800 && count<=2500,"W04.01 full SQL DemoBootstrap.Ensure");
-            Assert(SessionManager.SignIn("demo_admin_01","DemoAdmin!Only2026") && SessionManager.Current.IsAdmin,
-                "W07.01 default Admin");
-            Assert(SessionManager.SignIn("demo_staff_01","DemoStaff!Only2026") && !SessionManager.Current.IsAdmin &&
-                Reject(()=>NhanVienBUS.Search("")),"W07.02 default Staff and BUS denial");
+            Assert(SessionManager.SignIn("duongphuocquang",adminPassword) && SessionManager.Current.IsAdmin,
+                "W07.01 configured Admin");
+            Assert(SessionManager.SignIn("truongngocquy",staffPassword) && !SessionManager.Current.IsAdmin &&
+                Reject(()=>NhanVienBUS.Search("")),"W07.02 configured Staff and BUS denial");
             SessionManager.SignOut();
-            DemoBootstrap.Ensure();
+            DemoBootstrap.Ensure(() => throw new InvalidOperationException("Existing database must not request passwords."));
             Assert(count==DemoRows(),"W04.02 second Ensure preserves bookings");
             string custom=Guid.NewGuid().ToString("N")+"!";
             string hash=PasswordHelper.Hash(custom);
@@ -95,7 +114,7 @@ namespace QuanLySanCauLong.Tests
                 return 0;
             });
             DemoBootstrap.Ensure();
-            Assert(SessionManager.SignIn("demo_admin_01",custom) && SessionManager.Current.IsAdmin,
+            Assert(SessionManager.SignIn("duongphuocquang",custom) && SessionManager.Current.IsAdmin,
                 "W05.01 migration preserves a changed password");
             Assert(Read(cn=>Scalar(cn,null,"SELECT 1 FROM dbo.TaiKhoan WHERE MaNV='NV0002' AND TenDangNhap='demo_staff' AND TrangThai=0"))!=null &&
                 DemoBootstrap.LegacyAccountNotice!=null,"W05.02 disabled Staff stays unchanged with notice");
@@ -115,12 +134,45 @@ namespace QuanLySanCauLong.Tests
             {
                 Execute(cn,tx,@"UPDATE dbo.NhanVien SET HoTen=N'Trần Ngọc Minh Châu' WHERE MaNV='NV0002';
                     INSERT dbo.TaiKhoan(TenDangNhap,MatKhauHash,MaNV,QuyenHan,TrangThai)
-                    VALUES('demo_staff_01',@hash,'NV0006','Staff',1);",P("hash",hash));
+                    VALUES('truongngocquy',@hash,'NV0006','Staff',1);",P("hash",hash));
                 return 0;
             });
             DemoBootstrap.Ensure();
-            Assert(Read(cn=>Scalar(cn,null,"SELECT MaNV FROM dbo.TaiKhoan WHERE TenDangNhap='demo_staff_01'")).ToString()=="NV0006" &&
+            Assert(Read(cn=>Scalar(cn,null,"SELECT MaNV FROM dbo.TaiKhoan WHERE TenDangNhap='truongngocquy'")).ToString()=="NV0006" &&
                 DemoBootstrap.LegacyAccountNotice!=null,"W06.02 colliding user not overwritten");
+            Write((cn, tx) =>
+            {
+                Execute(cn, tx, @"DELETE dbo.TaiKhoan WHERE MaNV='NV0006' AND TenDangNhap='truongngocquy';
+                    UPDATE dbo.NhanVien SET HoTen=N'Quản trị trình diễn' WHERE MaNV='NV0001';
+                    UPDATE dbo.NhanVien SET HoTen=N'Nhân viên trình diễn' WHERE MaNV='NV0002';
+                    UPDATE dbo.TaiKhoan SET TenDangNhap='demo_admin_01' WHERE MaNV='NV0001';
+                    UPDATE dbo.TaiKhoan SET TenDangNhap='demo_staff_01',MatKhauHash=@invalid WHERE MaNV='NV0002';",
+                    P("invalid", "invalid-test-fixture"));
+                return 0;
+            });
+            DemoBootstrap.Ensure();
+            Assert(SessionManager.SignIn("duongphuocquang",custom) && SessionManager.Current.IsAdmin,
+                "SEC.04 suffixed Admin migrates while preserving the actual password");
+            Assert(Read(cn => Scalar(cn, null, @"SELECT 1 FROM dbo.TaiKhoan WHERE MaNV='NV0002'
+                AND TenDangNhap='demo_staff_01' AND MatKhauHash=@invalid",P("invalid","invalid-test-fixture"))) != null &&
+                DemoBootstrap.LegacyAccountNotice != null,"SEC.05 malformed hash preserved for manual recovery");
+            Write((cn, tx) =>
+            {
+                Execute(cn, tx, "UPDATE dbo.TaiKhoan SET MatKhauHash=@hash WHERE TenDangNhap='demo_staff_01'",
+                    P("hash", PasswordHelper.Hash(staffPassword)));
+                return 0;
+            });
+            DemoBootstrap.Ensure();
+            Assert(SessionManager.SignIn("truongngocquy",staffPassword) && !SessionManager.Current.IsAdmin,
+                "SEC.06 suffixed Staff migrates with the original privilege and credential");
+            Assert(SessionManager.SignIn("duongphuocquang",custom),"SEC.07 Admin reauthentication");
+            var replacement = Guid.NewGuid().ToString("N");
+            TaiKhoanBUS.Save(true,"truongngocquy","NV0002","Staff",true,replacement);
+            SessionManager.SignOut();
+            Assert(!SessionManager.SignIn("truongngocquy",staffPassword) &&
+                SessionManager.SignIn("truongngocquy",replacement) && !SessionManager.Current.IsAdmin,
+                "SEC.08 authorized password change rejects old password and keeps role");
+            SessionManager.SignOut();
             SqlConnectionSettings.Demonstration=false;
             Assert(Reject(()=>DatabaseInitializer.Ensure(new DatabaseEndpoint(server,catalog),null)),
                 "W18.01 refuses demo catalog in operations");
@@ -251,6 +303,21 @@ namespace QuanLySanCauLong.Tests
                 var snapshot = DataSyncService.Snapshot(Entity.Customers);
                 KhachHangBUS.Save(null,"TESTLATE","Khác TEST","0000000004","");
                 Assert(Reject(()=>DataSyncService.Synchronize(Entity.Customers,snapshot,snapshot)),"W14.01 stale XML rejected");
+                var baseline = DataSyncService.Snapshot(Entity.Customers);
+                XsdValidator.Validate(Entity.Customers, baseline);
+                var draft = (XmlDocument)baseline.CloneNode(true);
+                var customer = draft.SelectSingleNode("/*/*[MaKH='TESTLATE']");
+                Assert(customer != null, "REG.01 XPath finds the new customer in SQL snapshot");
+                var invalid = (XmlDocument)draft.CloneNode(true);
+                invalid.SelectSingleNode("/*/*[MaKH='TESTLATE']/MaKH").ParentNode
+                    .RemoveChild(invalid.SelectSingleNode("/*/*[MaKH='TESTLATE']/MaKH"));
+                Assert(Reject(()=>XsdValidator.Validate(Entity.Customers, invalid)),
+                    "REG.02 XSD rejects a customer without its required key");
+                customer["HoTen"].InnerText = "Đã đồng bộ TEST";
+                DataSyncService.Synchronize(Entity.Customers, baseline, draft);
+                Assert(DataSyncService.Snapshot(Entity.Customers)
+                    .SelectSingleNode("/*/*[MaKH='TESTLATE']/HoTen")?.InnerText=="Đã đồng bộ TEST",
+                    "REG.03 valid XML synchronizes back into SQL");
 
                 // Dịch phiếu thử tới giờ SQL hiện tại, bảo toàn hai đoạn và số tiền.
                 DateTime current=DatSanBUS.ServerNow();
@@ -273,7 +340,13 @@ namespace QuanLySanCauLong.Tests
                     return 0;
                 });
                 DatSanBUS.Transition(booking.Id,false);
+                Assert(Read(cn=>Scalar(cn,null,@"SELECT 1 FROM dbo.DatSan WHERE MaDatSan=@id
+                    AND TrangThai=N'DangSuDung' AND KetThucSuDung IS NULL",P("id",booking.Id)))!=null,
+                    "REG.04 check-in persists the active booking");
                 DatSanBUS.Finish(booking.Id);
+                Assert(Read(cn=>Scalar(cn,null,@"SELECT 1 FROM dbo.DatSan WHERE MaDatSan=@id
+                    AND TrangThai=N'DangSuDung' AND KetThucSuDung IS NOT NULL",P("id",booking.Id)))!=null,
+                    "REG.05 ending use persists the payment-ready booking");
                 var badInvoice=XmlHelper.Create(Entity.Invoices);
                 var paid=(DateTime)Read(cn=>Scalar(cn,null,"SELECT KetThucSuDung FROM dbo.DatSan WHERE MaDatSan=@id",P("id",booking.Id)));
                 while(DatSanBUS.ServerNow()<paid) Thread.Sleep(200);
@@ -307,6 +380,26 @@ namespace QuanLySanCauLong.Tests
                 Assert(SqlConnectionSettings.Catalog==catalog && detail.SelectSingleNode("/*/*/TongTien").InnerText=="120000" &&
                     Convert.ToInt32(Read(cn => Scalar(cn,null,"SELECT COUNT(*) FROM dbo.HoaDon")))==1,
                     "W19.01 ensure twice keeps existing rows");
+                string backup = Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".bak");
+                string restored = "QLSanCauLong_Test_Restore_" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    Read(cn =>
+                    {
+                        if (!string.Equals(cn.Database, catalog, StringComparison.Ordinal))
+                            throw new InvalidOperationException("Backup fixture requires the isolated catalog.");
+                        Execute(cn, null, "BACKUP DATABASE ["+catalog+"] TO DISK=@path WITH COPY_ONLY, CHECKSUM", P("path",backup));
+                        return 0;
+                    });
+                    VanHanhBUS.RestoreCopy(backup, restored, 1);
+                    Assert(File.Exists(backup) && Read(cn =>
+                    {
+                        cn.ChangeDatabase(restored);
+                        return Scalar(cn,null,"SELECT TongTien FROM dbo.HoaDon WHERE MaHD=@id",P("id",invoice.Id));
+                    }) is decimal restoredTotal && restoredTotal==120000m,
+                        "REG.06 SQL full backup restores the invoice into a separate catalog");
+                }
+                finally { if (File.Exists(backup)) File.Delete(backup); }
                 string package = Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".qlsc");
                 try
                 {
