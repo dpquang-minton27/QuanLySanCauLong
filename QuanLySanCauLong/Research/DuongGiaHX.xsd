@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="KhaoSat">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Ten" type="xs:string"/>
+        <xs:element name="DiaChi" type="xs:string"/>
+        <xs:element name="Nguon" type="xs:anyURI" minOccurs="2" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="ngay" type="xs:date" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

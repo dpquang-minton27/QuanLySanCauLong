@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text100">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Price">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+      <xs:maxInclusive value="1000000000"/>
+      <xs:fractionDigits value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Money">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:totalDigits value="18"/>
+      <xs:fractionDigits value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachChiTietHoaDon">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ChiTietHoaDon" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHD" type="Code"/>
+              <xs:element name="MaDatSan" type="Code"/>
+              <xs:element name="NgayThanhToan" type="xs:dateTime"/>
+              <xs:element name="TenKhach" type="Text100"/>
+              <xs:element name="TenSan" type="Text100"/>
+              <xs:element name="ThoiGianBatDau" type="xs:dateTime"/>
+              <xs:element name="ThoiGianKetThuc" type="xs:dateTime"/>
+              <xs:element name="SoGio" type="xs:decimal"/>
+              <xs:element name="DonGiaApDung" type="Price"/>
+              <xs:element name="TongTien" type="Money"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaChiTietHoaDon">
+      <xs:selector xpath="ChiTietHoaDon"/>
+      <xs:field xpath="MaHD"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

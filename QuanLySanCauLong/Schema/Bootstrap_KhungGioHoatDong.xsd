@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="DanhSachKhungGioHoatDong">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="KhungGioHoatDong" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element type="xs:int" name="Id" minOccurs="1"/>
+              <xs:element type="xs:unsignedByte" name="Thu" minOccurs="0"/>
+              <xs:element type="xs:date" name="Ngay" minOccurs="0"/>
+              <xs:element type="xs:time" name="Mo" minOccurs="1"/>
+              <xs:element type="xs:time" name="Dong" minOccurs="1"/>
+              <xs:element type="xs:boolean" name="Nghi" minOccurs="1"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaKhungGioHoatDong">
+      <xs:selector xpath="KhungGioHoatDong"/>
+      <xs:field xpath="Id"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

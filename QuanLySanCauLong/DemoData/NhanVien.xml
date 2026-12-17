@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DanhSachNhanVien>
+  <NhanVien>
+    <MaNV>NV0001</MaNV>
+    <HoTen>Quản trị trình diễn</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Quản lý cơ sở</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0002</MaNV>
+    <HoTen>Nhân viên trình diễn</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Trưởng ca</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0003</MaNV>
+    <HoTen>Huỳnh Quốc Thiên</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Lễ tân</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0004</MaNV>
+    <HoTen>Võ Thùy Thanh Hạ</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Thu ngân</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0005</MaNV>
+    <HoTen>Phan Đình Duy</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Trực ca sáng</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0006</MaNV>
+    <HoTen>Trương Hải Lam</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Trực ca chiều</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0007</MaNV>
+    <HoTen>Đặng Anh Kiệt</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Trực ca tối</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0008</MaNV>
+    <HoTen>Lê Vũ Thu Ngân</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Vận hành sân</ChucVu>
+  </NhanVien>
+  <NhanVien>
+    <MaNV>NV0009</MaNV>
+    <HoTen>Bùi Thiện Phát</HoTen>
+    <SoDienThoai>0000000000</SoDienThoai>
+    <ChucVu>Vận hành sân</ChucVu>
+  </NhanVien>
+</DanhSachNhanVien>

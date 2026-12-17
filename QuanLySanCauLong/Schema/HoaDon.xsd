@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Money">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:totalDigits value="18"/>
+      <xs:fractionDigits value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachHoaDon">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="HoaDon" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaHD" type="Code"/>
+              <xs:element name="MaDatSan" type="Code"/>
+              <xs:element name="NgayThanhToan" type="xs:dateTime"/>
+              <xs:element name="TongTien" type="Money"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaHoaDon">
+      <xs:selector xpath="HoaDon"/>
+      <xs:field xpath="MaHD"/>
+    </xs:key>
+    <xs:unique name="LienKetDuyNhat">
+      <xs:selector xpath="HoaDon"/>
+      <xs:field xpath="MaDatSan"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

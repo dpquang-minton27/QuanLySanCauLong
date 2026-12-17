@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DanhSachSanCauLong>
+  <SanCauLong>
+    <MaSan>S01</MaSan>
+    <TenSan>Sân cầu lông 01</TenSan>
+    <DonGia>60000</DonGia>
+    <TrangThai>HoatDong</TrangThai>
+  </SanCauLong>
+  <SanCauLong>
+    <MaSan>S02</MaSan>
+    <TenSan>Sân cầu lông 02</TenSan>
+    <DonGia>60000</DonGia>
+    <TrangThai>HoatDong</TrangThai>
+  </SanCauLong>
+  <SanCauLong>
+    <MaSan>S03</MaSan>
+    <TenSan>Sân cầu lông 03</TenSan>
+    <DonGia>60000</DonGia>
+    <TrangThai>HoatDong</TrangThai>
+  </SanCauLong>
+  <SanCauLong>
+    <MaSan>S04</MaSan>
+    <TenSan>Sân cầu lông 04</TenSan>
+    <DonGia>60000</DonGia>
+    <TrangThai>HoatDong</TrangThai>
+  </SanCauLong>
+  <SanCauLong>
+    <MaSan>S05</MaSan>
+    <TenSan>Sân cầu lông 05</TenSan>
+    <DonGia>60000</DonGia>
+    <TrangThai>HoatDong</TrangThai>
+  </SanCauLong>
+  <SanCauLong>
+    <MaSan>S06</MaSan>
+    <TenSan>Sân cầu lông 06</TenSan>
+    <DonGia>60000</DonGia>
+    <TrangThai>HoatDong</TrangThai>
+  </SanCauLong>
+</DanhSachSanCauLong>

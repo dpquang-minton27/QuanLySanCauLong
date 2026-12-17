@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="CodePrice">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,20}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CourtId">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="DayOrBlank">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-6]?"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TimeShort">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="([01][0-9]|2[0-3]):[0-5][0-9]"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="DateOrBlank">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="([0-9]{4}-[0-9]{2}-[0-9]{2})?"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PositiveMoney">
+    <xs:restriction base="xs:positiveInteger">
+      <xs:maxInclusive value="1000000000"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachBangGiaSan">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="BangGiaSan" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaGia" type="CodePrice"/>
+              <xs:element name="MaSan" type="CourtId"/>
+              <xs:element name="Thu" type="DayOrBlank"/>
+              <xs:element name="TuGio" type="TimeShort"/>
+              <xs:element name="DenGio" type="TimeShort"/>
+              <xs:element name="DonGia" type="PositiveMoney"/>
+              <xs:element name="HieuLucTu" type="xs:date"/>
+              <xs:element name="HieuLucDen" type="DateOrBlank"/>
+              <xs:element name="ApDung" type="xs:boolean"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaBangGiaSan">
+      <xs:selector xpath="BangGiaSan"/>
+      <xs:field xpath="MaGia"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

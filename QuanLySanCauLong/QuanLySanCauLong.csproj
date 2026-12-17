@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{F974995E-DB79-40F6-AB7C-21F77E6B4D31}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>QuanLySanCauLong</RootNamespace>
+    <AssemblyName>QuanLySanCauLong</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <WarningLevel>4</WarningLevel>
+    <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <Content Include="Resources\AppIcon.ico"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Compile Include="BUS\DatSanBUS.cs" />
+    <Compile Include="BUS\VanHanhBUS.cs" />
+    <Compile Include="BUS\NhapDuLieuBUS.cs" />
+    <Compile Include="GUI\FrmVanHanh.cs" />
+    <Compile Include="GUI\FrmNhapDuLieu.cs" />
+    <Compile Include="BUS\HoaDonBUS.cs" />
+    <Compile Include="BUS\KhachHangBUS.cs" />
+    <Compile Include="BUS\NhanVienBUS.cs" />
+    <Compile Include="BUS\SanCauLongBUS.cs" />
+    <Compile Include="BUS\TaiKhoanBUS.cs" />
+    <Compile Include="BUS\ThongKeBUS.cs" />
+    <Compile Include="DAL\DatabaseHelper.cs" />
+    <Compile Include="DAL\SqlConnectionSettings.cs" />
+    <Compile Include="GUI\CatalogPages.cs" />
+    <Compile Include="GUI\FrmDangNhap.Designer.cs"><DependentUpon>FrmDangNhap.cs</DependentUpon></Compile>
+    <Compile Include="GUI\FrmDangNhap.cs"><SubType>Form</SubType></Compile>
+    <Compile Include="GUI\FrmDashboard.cs" />
+    <Compile Include="GUI\FrmDatSan.cs" />
+    <Compile Include="GUI\FrmHoaDon.cs" />
+    <Compile Include="GUI\FrmKetNoiSql.cs" />
+    <Compile Include="GUI\FrmLichDatSan.cs" />
+    <Compile Include="GUI\FrmMain.Designer.cs"><DependentUpon>FrmMain.cs</DependentUpon></Compile>
+    <Compile Include="GUI\FrmMain.cs"><SubType>Form</SubType></Compile>
+    <Compile Include="GUI\FrmQuanLyXML.cs" />
+    <Compile Include="GUI\FrmTaiKhoan.cs" />
+    <Compile Include="GUI\FrmThongKe.cs" />
+    <Compile Include="GUI\Ui.cs" />
+    <Compile Include="GUI\CourtGlyph.cs" />
+    <Compile Include="Helpers\BookingRules.cs" />
+    <Compile Include="Helpers\PasswordHelper.cs" />
+    <Compile Include="Helpers\SessionManager.cs" />
+    <Compile Include="Models\Entity.cs" />
+    <Compile Include="Models\Labels.cs" />
+    <Compile Include="DAL\DatabaseInitializer.cs" />
+    <Compile Include="GUI\FrmKhoiDong.cs" />
+    <Compile Include="GUI\FrmChuyenMay.cs" />
+    <Compile Include="XML\BootstrapPackage.cs" />
+    <Compile Include="XML\DemoBootstrap.cs" />
+    <Compile Include="XML\PackageCipher.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="XML\DataSyncService.cs" />
+    <Compile Include="XML\XPathHelper.cs" />
+    <Compile Include="XML\XmlHelper.cs" />
+    <Compile Include="XML\XsdValidator.cs" />
+    <Compile Include="XML\XsltHelper.cs" />
+    <EmbeddedResource Include="GUI\FrmMain.resx"><DependentUpon>FrmMain.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Include="GUI\FrmDangNhap.resx"><DependentUpon>FrmDangNhap.cs</DependentUpon></EmbeddedResource>
+    <Content Include="Data\*.*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="Schema\*.*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="XSLT\*.*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\01_CreateDatabase.sql"><Link>Database\01_CreateDatabase.sql</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\02_CreateTables.sql"><Link>Database\02_CreateTables.sql</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\03_MigrationVanHanh.sql"><Link>Database\03_MigrationVanHanh.sql</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\05_BoSungBangAnToan.sql"><Link>Database\05_BoSungBangAnToan.sql</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\06_KiemTraCauTruc.sql"><Link>Database\06_KiemTraCauTruc.sql</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\07_PhienBan.sql"><Link>Database\07_PhienBan.sql</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="Research\*.*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="Templates\*.*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="DemoData\*.xml"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="BootstrapData\*.*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Setup.ps1"><Link>Setup.ps1</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Start.cmd"><Link>Start.cmd</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

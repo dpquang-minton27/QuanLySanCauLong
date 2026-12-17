@@ -1,0 +1,26 @@
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WindowsIntegration</AssemblyName>
+    <StartupObject>QuanLySanCauLong.Tests.WindowsIntegration</StartupObject>
+    <OutputPath>bin\WindowsIntegration\</OutputPath>
+    <BaseIntermediateOutputPath>obj\WindowsIntegration\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" /><Reference Include="System.Core" /><Reference Include="System.Configuration" />
+    <Reference Include="System.Data" /><Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Drawing" /><Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Forms.DataVisualization" /><Reference Include="System.Xml" />
+    <Reference Include="System.IO.Compression" /><Reference Include="Microsoft.VisualBasic" />
+    <Compile Include="WindowsIntegration.cs" />
+    <Compile Include="..\QuanLySanCauLong\BUS\*.cs;..\QuanLySanCauLong\DAL\*.cs;..\QuanLySanCauLong\GUI\*.cs;..\QuanLySanCauLong\Helpers\*.cs;..\QuanLySanCauLong\Models\*.cs;..\QuanLySanCauLong\XML\*.cs" />
+    <Content Include="..\QuanLySanCauLong\Schema\*.xsd"><Link>Schema\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\QuanLySanCauLong\XSLT\*.xslt"><Link>XSLT\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\Database\01_CreateDatabase.sql;..\Database\02_CreateTables.sql;..\Database\03_MigrationVanHanh.sql;..\Database\05_BoSungBangAnToan.sql;..\Database\06_KiemTraCauTruc.sql;..\Database\07_PhienBan.sql"><Link>Database\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\QuanLySanCauLong\BootstrapData\*.xml"><Link>BootstrapData\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="..\QuanLySanCauLong\DemoData\*.xml"><Link>DemoData\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

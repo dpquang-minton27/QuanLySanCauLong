@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="DanhSachChiTietGiaDatSan">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ChiTietGiaDatSan" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaDatSan" minOccurs="1">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="10"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element type="xs:dateTime" name="BatDau" minOccurs="1"/>
+              <xs:element type="xs:dateTime" name="KetThuc" minOccurs="1"/>
+              <xs:element name="DonGia" minOccurs="1">
+                <xs:simpleType>
+                  <xs:restriction base="xs:positiveInteger">
+                    <xs:maxInclusive value="999999999999999999"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="MaGia" minOccurs="0">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="20"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaChiTietGiaDatSan">
+      <xs:selector xpath="ChiTietGiaDatSan"/>
+      <xs:field xpath="MaDatSan"/>
+      <xs:field xpath="BatDau"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

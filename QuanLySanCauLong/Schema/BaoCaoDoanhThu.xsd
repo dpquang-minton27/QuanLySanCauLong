@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Text50">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="50"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachBaoCaoDoanhThu">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="BaoCaoDoanhThu" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Ky" type="Text50"/>
+              <xs:element name="LuotDat" type="xs:nonNegativeInteger"/>
+              <xs:element name="LuotHuy" type="xs:nonNegativeInteger"/>
+              <xs:element name="SoHoaDon" type="xs:nonNegativeInteger"/>
+              <xs:element name="DoanhThu" type="xs:decimal"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaBaoCaoDoanhThu">
+      <xs:selector xpath="BaoCaoDoanhThu"/>
+      <xs:field xpath="Ky"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

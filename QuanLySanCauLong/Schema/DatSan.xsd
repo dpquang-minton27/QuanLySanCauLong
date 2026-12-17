@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Price">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+      <xs:maxInclusive value="1000000000"/>
+      <xs:fractionDigits value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="BookingState">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="DaDat"/>
+      <xs:enumeration value="DangSuDung"/>
+      <xs:enumeration value="HoanThanh"/>
+      <xs:enumeration value="DaHuy"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachDatSan">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="DatSan" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaDatSan" type="Code"/>
+              <xs:element name="MaSan" type="Code"/>
+              <xs:element name="MaKH" type="Code"/>
+              <xs:element name="MaNV" type="Code"/>
+              <xs:element name="ThoiGianBatDau" type="xs:dateTime"/>
+              <xs:element name="ThoiGianKetThuc" type="xs:dateTime"/>
+              <xs:element name="DonGiaApDung" type="Price"/>
+              <xs:element name="TrangThai" type="BookingState"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaDatSan">
+      <xs:selector xpath="DatSan"/>
+      <xs:field xpath="MaDatSan"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

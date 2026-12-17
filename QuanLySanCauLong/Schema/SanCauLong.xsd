@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text100">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Price">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+      <xs:maxInclusive value="1000000000"/>
+      <xs:fractionDigits value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CourtState">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="HoatDong"/>
+      <xs:enumeration value="BaoTri"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachSanCauLong">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="SanCauLong" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaSan" type="Code"/>
+              <xs:element name="TenSan" type="Text100"/>
+              <xs:element name="DonGia" type="Price"/>
+              <xs:element name="TrangThai" type="CourtState"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaSanCauLong">
+      <xs:selector xpath="SanCauLong"/>
+      <xs:field xpath="MaSan"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

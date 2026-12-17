@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text100">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Phone">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="0[0-9]{9,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text50">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="50"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachNhanVien">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="NhanVien" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaNV" type="Code"/>
+              <xs:element name="HoTen" type="Text100"/>
+              <xs:element name="SoDienThoai" type="Phone"/>
+              <xs:element name="ChucVu" type="Text50"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaNhanVien">
+      <xs:selector xpath="NhanVien"/>
+      <xs:field xpath="MaNV"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

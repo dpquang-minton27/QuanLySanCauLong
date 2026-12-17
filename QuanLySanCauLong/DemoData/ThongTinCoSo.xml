@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DanhSachThongTinCoSo>
+  <ThongTinCoSo>
+    <Id>1</Id>
+    <Ten>Dương Gia HX · Mô phỏng đồ án</Ten>
+    <DiaChi>207 Quách Thị Trang, Hòa Xuân, Đà Nẵng (địa chỉ tham khảo)</DiaChi>
+    <DienThoai>Không dùng để liên hệ</DienThoai>
+    <Email />
+    <BuocPhut>30</BuocPhut>
+    <LamTron>TheoPhut</LamTron>
+    <TieuDeHoaDon>Chứng từ trình diễn</TieuDeHoaDon>
+    <TienTe>VND</TienTe>
+  </ThongTinCoSo>
+</DanhSachThongTinCoSo>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="Manifest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Tep" minOccurs="9" maxOccurs="9">
+          <xs:complexType>
+            <xs:attribute name="Ten" type="xs:string" use="required"/>
+            <xs:attribute name="SoDong" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="SHA256" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="Version" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="Id" type="xs:string" use="required"/>
+      <xs:attribute name="Source" type="xs:string" use="required"/>
+    </xs:complexType>
+    <xs:unique name="TenTepDuyNhat">
+      <xs:selector xpath="Tep"/>
+      <xs:field xpath="@Ten"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

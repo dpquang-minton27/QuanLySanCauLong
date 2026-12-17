@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Text100">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Phone">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="0[0-9]{9,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Optional200">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="200"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachKhachHang">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="KhachHang" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaKH" type="Code"/>
+              <xs:element name="HoTen" type="Text100"/>
+              <xs:element name="SoDienThoai" type="Phone"/>
+              <xs:element name="DiaChi" type="Optional200"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaKhachHang">
+      <xs:selector xpath="KhachHang"/>
+      <xs:field xpath="MaKH"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

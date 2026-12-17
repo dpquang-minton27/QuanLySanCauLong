@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Login">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z0-9_.-]{3,50}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z0-9_-]{1,10}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Role">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Admin"/>
+      <xs:enumeration value="Staff"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachTaiKhoan">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="TaiKhoan" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TenDangNhap" type="Login"/>
+              <xs:element name="MaNV" type="Code"/>
+              <xs:element name="QuyenHan" type="Role"/>
+              <xs:element name="TrangThai" type="xs:boolean"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaTaiKhoan">
+      <xs:selector xpath="TaiKhoan"/>
+      <xs:field xpath="TenDangNhap"/>
+    </xs:key>
+    <xs:unique name="LienKetDuyNhat">
+      <xs:selector xpath="TaiKhoan"/>
+      <xs:field xpath="MaNV"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

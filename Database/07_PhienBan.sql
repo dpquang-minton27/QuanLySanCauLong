@@ -1,0 +1,12 @@
+﻿SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF OBJECT_ID(N'dbo.PhienBanCoSo',N'U') IS NULL
+BEGIN
+ CREATE TABLE dbo.PhienBanCoSo(Id int NOT NULL PRIMARY KEY CHECK(Id=1), PhienBan int NOT NULL, TaoLuc datetime2(0) NOT NULL DEFAULT SYSDATETIME());
+ INSERT dbo.PhienBanCoSo(Id,PhienBan) VALUES(1,1);
+END;
+IF OBJECT_ID(N'dbo.GoiChuyenDuLieu',N'U') IS NULL
+ CREATE TABLE dbo.GoiChuyenDuLieu(Id uniqueidentifier NOT NULL PRIMARY KEY, SoDong int NOT NULL CHECK(SoDong>0),
+     Checksum char(64) NOT NULL, TaoLuc datetime2(0) NOT NULL DEFAULT SYSDATETIME());
+COMMIT;
+GO

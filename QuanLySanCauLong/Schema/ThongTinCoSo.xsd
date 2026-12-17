@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Currency">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="VND"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="DanhSachThongTinCoSo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ThongTinCoSo" minOccurs="0" maxOccurs="1">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Ten" type="xs:string"/>
+              <xs:element name="DiaChi" type="xs:string"/>
+              <xs:element name="DienThoai" type="xs:string"/>
+              <xs:element name="Email" type="xs:string"/>
+              <xs:element name="BuocPhut" type="xs:positiveInteger"/>
+              <xs:element name="LamTron" type="xs:string"/>
+              <xs:element name="TieuDeHoaDon" type="xs:string"/>
+              <xs:element name="TienTe" type="Currency"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaThongTinCoSo">
+      <xs:selector xpath="ThongTinCoSo"/>
+      <xs:field xpath="Ten"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

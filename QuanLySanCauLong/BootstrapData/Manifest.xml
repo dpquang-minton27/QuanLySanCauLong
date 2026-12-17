@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Manifest Version="1" Id="00000000-0000-0000-0000-000000000000" Source="Danh sách trống của ứng dụng">
+  <Tep Ten="ThongTinCoSo.xml" SoDong="0" SHA256="cfd60905d4cd19d7efa35f861782d30af83e4b9a6b9ae646d491267b4a9ffb43"/>
+  <Tep Ten="SanCauLong.xml" SoDong="0" SHA256="a3853525382f172c47d27d44612e176b506d2dceb12b11f80dee3761bb42ba47"/>
+  <Tep Ten="KhungGioHoatDong.xml" SoDong="0" SHA256="4bdb12e0a4930fa987c344c8409fa861dd3aa008cd582eb8f337c5040ab36aea"/>
+  <Tep Ten="BangGiaSan.xml" SoDong="0" SHA256="1675639f84ee909389d11e4abd9f1f5c89b0e12005b80a48cbbc73642b3ddd0e"/>
+  <Tep Ten="KhachHang.xml" SoDong="0" SHA256="cf132cd1dd7c1d131e5b454b3c0df17040342ab0101a129bb80c09c675733f38"/>
+  <Tep Ten="NhanVien.xml" SoDong="0" SHA256="e76320a40629c22ba6ee48cd6ff72273a64512116c023ce20dae18a9c5ac11e4"/>
+  <Tep Ten="DatSan.xml" SoDong="0" SHA256="e2b162037860b2084a9b2b389bc15466652b1ae3c31f68ccda09595393cbc7f0"/>
+  <Tep Ten="ChiTietGiaDatSan.xml" SoDong="0" SHA256="d361e533a8a5e834778d1a682df4da1bf7c141d0070a572b5773a40518af1039"/>
+  <Tep Ten="HoaDon.xml" SoDong="0" SHA256="b47e578ac8303cc0f32b36b94b3c84577720af00f125f0aaa223385bfdc3e8f5"/>
+</Manifest>

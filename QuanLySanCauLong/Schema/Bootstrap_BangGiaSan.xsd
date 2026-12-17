@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="DanhSachBangGiaSan">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="BangGiaSan" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaGia" minOccurs="1">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="20"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="MaSan" minOccurs="1">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:maxLength value="10"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element type="xs:unsignedByte" name="Thu" minOccurs="0"/>
+              <xs:element type="xs:time" name="TuGio" minOccurs="1"/>
+              <xs:element type="xs:time" name="DenGio" minOccurs="1"/>
+              <xs:element name="DonGia" minOccurs="1">
+                <xs:simpleType>
+                  <xs:restriction base="xs:positiveInteger">
+                    <xs:maxInclusive value="999999999999999999"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element type="xs:date" name="HieuLucTu" minOccurs="1"/>
+              <xs:element type="xs:date" name="HieuLucDen" minOccurs="0"/>
+              <xs:element type="xs:boolean" name="ApDung" minOccurs="1"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="KhoaBangGiaSan">
+      <xs:selector xpath="BangGiaSan"/>
+      <xs:field xpath="MaGia"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>
