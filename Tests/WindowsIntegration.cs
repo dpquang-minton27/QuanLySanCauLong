@@ -97,6 +97,35 @@ namespace QuanLySanCauLong.Tests
             Assert(count>=1800 && count<=2500,"W04.01 full SQL DemoBootstrap.Ensure");
             Assert(SessionManager.SignIn("duongphuocquang",adminPassword) && SessionManager.Current.IsAdmin,
                 "W07.01 configured Admin");
+            MeasureW22("Dashboard", count, () => ShowPage(new FrmDashboard((id, court, date) => { })));
+            MeasureW22("Timeline", count, () => ShowPage(new FrmLichDatSan((id, court, date) => { })));
+            var invoices = HoaDonBUS.SearchDisplay("");
+            string invoiceId = (string)invoices.Rows[0]["MaHD"];
+            Assert(invoices.Rows.Count >= 1000, "W22 invoice dataset contains at least 1000 rows");
+            MeasureW22("Invoice search one result", invoices.Rows.Count, () =>
+            {
+                if (HoaDonBUS.SearchDisplay(invoiceId).Rows.Count != 1)
+                    throw new InvalidOperationException("Unexpected invoice search result.");
+            });
+            MeasureW22("Invoice search all results", invoices.Rows.Count, () =>
+            {
+                if (HoaDonBUS.SearchDisplay("").Rows.Count != invoices.Rows.Count)
+                    throw new InvalidOperationException("Invoice search count changed.");
+            });
+            var largeXml = XmlHelper.Create(Entity.Customers);
+            for (int i = 0; i < 10000; i++)
+                largeXml.DocumentElement.AppendChild(XmlHelper.Element(largeXml, Entity.Customers,
+                    "P" + i.ToString("D8", CultureInfo.InvariantCulture), "Khách hiệu năng", "0000000000", ""));
+            int xmlBytes = System.Text.Encoding.UTF8.GetByteCount(largeXml.OuterXml);
+            MeasureW22("XML 10000 rows XSD, XPath, XSLT", xmlBytes, () =>
+            {
+                XsdValidator.Validate(Entity.Customers, largeXml);
+                if (XPathHelper.Rows(Entity.Customers, largeXml, "MaKH='P00005000'").Count != 1)
+                    throw new InvalidOperationException("Unexpected XPath search result.");
+                var html = XsltHelper.Transform(Entity.Customers, largeXml, "W22_KhachHang_" + Guid.NewGuid().ToString("N"));
+                if (!File.Exists(html)) throw new InvalidOperationException("Missing W22 HTML output.");
+                File.Delete(html);
+            });
             Assert(SessionManager.SignIn("truongngocquy",staffPassword) && !SessionManager.Current.IsAdmin &&
                 Reject(()=>NhanVienBUS.Search("")),"W07.02 configured Staff and BUS denial");
             SessionManager.SignOut();
@@ -176,6 +205,33 @@ namespace QuanLySanCauLong.Tests
             SqlConnectionSettings.Demonstration=false;
             Assert(Reject(()=>DatabaseInitializer.Ensure(new DatabaseEndpoint(server,catalog),null)),
                 "W18.01 refuses demo catalog in operations");
+        }
+
+        private static void MeasureW22(string operation, long datasetSize, Action action)
+        {
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                action();
+                timer.Stop();
+                Console.WriteLine("METRIC W22 | " + operation + " | " + datasetSize + " | " + attempt +
+                    " | " + timer.Elapsed.TotalMilliseconds.ToString("F1", CultureInfo.InvariantCulture) + " ms");
+            }
+        }
+
+        private static void ShowPage(Control page)
+        {
+            using (page)
+            using (var window = new Form { Width = 1280, Height = 760, ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual, Location = new System.Drawing.Point(-1400, 0) })
+            {
+                page.Dock = DockStyle.Fill;
+                window.Controls.Add(page);
+                window.Show();
+                window.Update();
+                page.Update();
+                window.Close();
+            }
         }
 
         private static void TestXmlEditorLineEndings()
