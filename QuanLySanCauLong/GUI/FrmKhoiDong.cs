@@ -106,14 +106,41 @@ namespace QuanLySanCauLong.GUI
         {
             try
             {
-                await Task.Run(DemoBootstrap.Ensure);
+                await Task.Run(() => DemoBootstrap.Ensure(() => (string[])Invoke(new Func<string[]>(RequestDemoPasswords))));
                 bool hasAccounts=await Task.Run(VanHanhBUS.HasAccounts);
                 DialogResult=hasAccounts || ActivateOrImport(this) ? DialogResult.OK : DialogResult.Cancel;
+            }
+            catch (OperationCanceledException)
+            {
+                DialogResult = DialogResult.Cancel;
             }
             catch (Exception error)
             {
                 MessageBox.Show(error.GetBaseException().Message,"Dữ liệu trình diễn",MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 DialogResult = DialogResult.Cancel;
+            }
+        }
+
+        private string[] RequestDemoPasswords()
+        {
+            using (var dialog = new RecordDialog { Text = "Thiết lập mật khẩu trình diễn", Height = 620 })
+            {
+                var admin = dialog.Input("Mật khẩu Admin (duongphuocquang), từ 12 ký tự", "", 128);
+                var confirmAdmin = dialog.Input("Xác nhận mật khẩu Admin", "", 128);
+                var staff = dialog.Input("Mật khẩu Staff (truongngocquy), từ 12 ký tự", "", 128);
+                var confirmStaff = dialog.Input("Xác nhận mật khẩu Staff", "", 128);
+                admin.UseSystemPasswordChar = confirmAdmin.UseSystemPasswordChar = true;
+                staff.UseSystemPasswordChar = confirmStaff.UseSystemPasswordChar = true;
+                dialog.Actions(() =>
+                {
+                    if (admin.Text != confirmAdmin.Text || staff.Text != confirmStaff.Text)
+                        throw new InvalidOperationException("Mật khẩu xác nhận chưa khớp.");
+                    if (string.IsNullOrWhiteSpace(admin.Text) || string.IsNullOrWhiteSpace(staff.Text)
+                        || admin.TextLength < 12 || staff.TextLength < 12 || admin.Text == staff.Text)
+                        throw new InvalidOperationException("Dùng hai mật khẩu riêng biệt, từ 12 ký tự.");
+                    dialog.DialogResult = DialogResult.OK;
+                });
+                return dialog.ShowDialog(this) == DialogResult.OK ? new[] { admin.Text, staff.Text } : null;
             }
         }
 

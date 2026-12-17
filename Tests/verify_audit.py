@@ -21,9 +21,14 @@ class Audit(unittest.TestCase):
         self.assertEqual(names['NV0001'],'Quản trị trình diễn')
         self.assertEqual(names['NV0002'],'Nhân viên trình diễn')
         text=(APP/'XML/DemoBootstrap.cs').read_text()
-        self.assertIn('"demo_admin_01", "demo_staff_01"',text)
-        self.assertIn('RenameLegacy(cn,tx,"demo_admin","demo_admin_01","NV0001","Admin"',text)
-        self.assertIn('RenameLegacy(cn,tx,"demo_staff","demo_staff_01","NV0002","Staff"',text)
+        self.assertIn('"duongphuocquang", "truongngocquy"',text)
+        for old, new, employee in (
+            ("demo_admin", "duongphuocquang", "NV0001"),
+            ("demo_staff", "truongngocquy", "NV0002"),
+            ("demo_admin_01", "duongphuocquang", "NV0001"),
+            ("demo_staff_01", "truongngocquy", "NV0002"),
+        ):
+            self.assertIn(f'RenameLegacy(cn, tx, "{old}", "{new}", "{employee}"', text)
         self.assertIn('AND t.QuyenHan=@role AND n.HoTen=@oldName',text)
         self.assertNotIn('SET MatKhauHash=',text)
         self.assertIn('if (!HasDemoSource(cn,tx)) return 0;',text)

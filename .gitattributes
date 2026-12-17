@@ -1,0 +1,3 @@
+# Bootstrap manifests verify the exact UTF-8 XML bytes.
+QuanLySanCauLong/BootstrapData/*.xml text eol=lf
+QuanLySanCauLong/DemoData/*.xml text eol=lf
